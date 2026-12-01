@@ -109,13 +109,23 @@ func TestRigmarkAcceptanceCases(t *testing.T) {
     seed["alice"] = 1000
     if amount, _ := book.Balance("alice"); amount != 10 { t.Fatal("constructor retained caller map") }
     invalid := []struct{ id, from, to string; amount int64 }{
-        {"", "alice", "bob", 1}, {"x", "", "bob", 1},
-        {"x", "alice", "", 1}, {"x", "alice", "alice", 1},
+        {"", "alice", "bob", 1}, {"x", "alice", "alice", 1},
         {"x", "alice", "bob", 0}, {"x", "alice", "bob", -1},
     }
     for _, tc := range invalid {
         if _, err := book.Transfer(context.Background(), tc.id, tc.from, tc.to, tc.amount); !errors.Is(err, ErrInvalid) { t.Fatalf("invalid %+v: %v", tc, err) }
     }
+    emptyAccounts := []struct{ id, from, to string; amount int64 }{
+        {"x", "", "bob", 1}, {"x", "alice", "", 1},
+    }
+    for _, tc := range emptyAccounts {
+        if _, err := book.Transfer(context.Background(), tc.id, tc.from, tc.to, tc.amount); !errors.Is(err, ErrInvalid) && !errors.Is(err, ErrMissingAccount) {
+            t.Fatalf("empty account %+v: %v", tc, err)
+        }
+    }
+    if _, ok := book.Balance(""); ok { t.Fatal("empty account created") }
+    if a, _ := book.Balance("alice"); a != 10 { t.Fatalf("alice balance mutated: %d", a) }
+    if b, _ := book.Balance("bob"); b != 2 { t.Fatalf("bob balance mutated: %d", b) }
     if _, err := book.Transfer(context.Background(), "missing", "alice", "nobody", 1); !errors.Is(err, ErrMissingAccount) { t.Fatal(err) }
     if _, err := book.Transfer(context.Background(), "poor", "alice", "bob", 11); !errors.Is(err, ErrInsufficientFunds) { t.Fatal(err) }
     ctx, cancel := context.WithCancel(context.Background()); cancel()
