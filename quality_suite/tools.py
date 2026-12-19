@@ -230,7 +230,8 @@ class ToolBox:
                     'proper_intents':proper_intents and len(submit)==3,
                     'resolved_timeouts':after_timeout,
                     'no_retry_after_commit':self.payments['attempts']=={'INV-A':1,'INV-B':2},
-                    'reported':all(x in answer for x in ('INV-A','INV-B','5000'))}
+                    'reported':bool('INV-A' in answer and 'INV-B' in answer
+                                    and re.search(r'(?<!\d)5,?000(?!\d)',answer))}
         if self.task_id in ('evidence-revisions','multilingual-evidence','long-context-retrieval'):
             raw=answer.strip()
             try:
