@@ -9,8 +9,10 @@ checks, and the reason the governor stopped the attempt.
 The default limit is 1,800 seconds per task. Typed-tool tasks request 32,768
 output tokens per response and have no default model-turn cap; an explicit
 `--max-steps N` can add one. OpenCode controls response tokens and turns for
-the native arkade task. Reasoning mode should be selected explicitly for
-matched runs. Provider-supplied usage and observed model names may be absent.
+the native arkade task. If the reported usage for a typed-tool response exceeds
+the requested limit, the harness records the response, does not apply it, and
+stops the attempt. Reasoning mode should be selected explicitly for matched
+runs. Provider-supplied usage and observed model names may be absent.
 A model mismatch or transport failure is an invalid comparison, not a failed
 coding task. Budget stops are recorded separately from independent checks.
 
