@@ -218,6 +218,10 @@ def run_task(task_id, model, root, arkade_root, image, endpoint, auth_file,
             finish_reason = data['choices'][0].get('finish_reason')
             event_log.append({'step': step + 1, 'finish_reason': finish_reason,
                               'message': msg, 'usage': data.get('usage')})
+            # A server that honours max_tokens could not have sent this response.
+            if ((data.get('usage') or {}).get('completion_tokens') or 0) > max_output_tokens:
+                failure = 'server exceeded output token cap'
+                break
             calls = msg.get('tool_calls') or []
             messages.append({k: v for k, v in msg.items() if k in ('role', 'content', 'tool_calls', 'reasoning_content')})
             if not calls:
